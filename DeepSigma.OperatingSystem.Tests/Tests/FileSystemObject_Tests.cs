@@ -33,7 +33,7 @@ public class FileSystemObject_Tests
     {
         string test_directory = TestConfig.GetTestDataDirectoryPath();
         FileSystemObject fso = new(test_directory, 1);
-        Assert.True(fso.ObjectSystemType == FileSystemType.Directory);
+        Assert.Equal(FileSystemType.Directory, fso.ObjectSystemType);
     }
 
     [Fact]
@@ -42,7 +42,7 @@ public class FileSystemObject_Tests
         string test_directory = TestConfig.GetTestVersionDirectoryPath();
         FileSystemObject fso = new(test_directory, 2);
         FileSystemObject[] files = fso.Files;
-        Assert.True(files[0].ObjectSystemType == FileSystemType.File);
+        Assert.Equal(FileSystemType.File, files[0].ObjectSystemType);
     }
 
     [Fact]

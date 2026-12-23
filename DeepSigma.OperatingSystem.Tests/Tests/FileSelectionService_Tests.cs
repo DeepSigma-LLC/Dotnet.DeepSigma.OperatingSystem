@@ -12,7 +12,7 @@ namespace DeepSigma.OperatingSystem.Tests.Tests
             string test_directory = TestConfig.GetTestDataDirectoryPath();
             FileSystemSelectionService selected_file_serivce = new(test_directory, "AppIgnore.txt");
 
-            bool found = selected_file_serivce.MatchingFilterFound("Config.json");
+            bool found = selected_file_serivce.MatchesAnyFilter("Config.json");
 
             Assert.True(found);
         }
@@ -23,7 +23,7 @@ namespace DeepSigma.OperatingSystem.Tests.Tests
             string test_directory = TestConfig.GetTestDataDirectoryPath();
             FileSystemSelectionService selected_file_serivce = new(test_directory, "AppIgnore.txt");
 
-            bool found = selected_file_serivce.MatchingFilterFound("Unknown.Fake");
+            bool found = selected_file_serivce.MatchesAnyFilter("Unknown.Fake");
 
             Assert.False(found);
         }
@@ -34,7 +34,7 @@ namespace DeepSigma.OperatingSystem.Tests.Tests
             string test_directory = TestConfig.GetTestDataDirectoryPath();
             FileSystemSelectionService selected_file_serivce = new(test_directory, "AppIgnore.txt");
 
-            bool found = selected_file_serivce.MatchingFilterFound("Example.txt");
+            bool found = selected_file_serivce.MatchesAnyFilter("Example.txt");
 
             Assert.True(found);
         }
@@ -46,10 +46,10 @@ namespace DeepSigma.OperatingSystem.Tests.Tests
             string test_directory = TestConfig.GetTestDataDirectoryPath();
             FileSystemSelectionService selected_file_serivce = new(test_directory, "AppIgnore.txt");
 
-            bool found = selected_file_serivce.MatchingFilterFound("Tester.json");
+            bool found = selected_file_serivce.MatchesAnyFilter("Tester.json");
             Assert.True(found);
 
-            bool found2 = selected_file_serivce.MatchingFilterFound("Tester.cs");
+            bool found2 = selected_file_serivce.MatchesAnyFilter("Tester.cs");
             Assert.True(found2);
         }
 
@@ -61,13 +61,13 @@ namespace DeepSigma.OperatingSystem.Tests.Tests
             string test_directory = TestConfig.GetTestDataDirectoryPath();
             FileSystemSelectionService selected_file_serivce = new(test_directory, "AppIgnore.txt");
 
-            bool found = selected_file_serivce.MatchingFilterFound("Data");
+            bool found = selected_file_serivce.MatchesAnyFilter("Data");
             Assert.True(found);
 
-            bool found2 = selected_file_serivce.MatchingFilterFound("ConfigTest");
+            bool found2 = selected_file_serivce.MatchesAnyFilter("ConfigTest");
             Assert.True(found2);
 
-            bool found3 = selected_file_serivce.MatchingFilterFound("TimeSeries");
+            bool found3 = selected_file_serivce.MatchesAnyFilter("TimeSeries");
             Assert.True(found3);
         }
     }
