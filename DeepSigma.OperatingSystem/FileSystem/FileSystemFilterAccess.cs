@@ -1,5 +1,10 @@
 ﻿namespace DeepSigma.OperatingSystem.FileSystem;
 
+/// <summary>
+/// Provides access to ignore filters stored in a file.
+/// </summary>
+/// <remarks>Reads filter entries from the designated ignore file and excludes lines beginning with a number
+/// sign.</remarks>
 internal class FileSystemFilterAccess
 {
     private string DirectoryPath { get; set; }
@@ -46,8 +51,6 @@ internal class FileSystemFilterAccess
     /// </summary>
     /// <param name="text"></param>
     /// <returns></returns>
-    private static bool IsComment(string text)
-    {
-        return text.Trim().StartsWith("#");
-    }
+    private static bool IsComment(string text) => text.Trim().StartsWith('#');
+    
 }

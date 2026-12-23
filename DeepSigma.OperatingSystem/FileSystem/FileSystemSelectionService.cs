@@ -8,9 +8,9 @@ namespace DeepSigma.OperatingSystem.FileSystem;
 /// </summary>
 public class FileSystemSelectionService
 {
-    private FileSystemFilterAccess filterController { get; set; }
-    private List<string> filters { get; set; } = [];
-    private FileSystemFilterCollection filterCollection { get; set; } = new();
+    private FileSystemFilterAccess FilterController { get; set; }
+    private List<string> Filters { get; set; } = [];
+    private FileSystemFilterCollection FilterCollection { get; set; } = new();
 
     /// <summary>
     /// Initializes a new instance of the <see cref="FileSystemSelectionService"/> class.
@@ -36,39 +36,31 @@ public class FileSystemSelectionService
             throw new DirectoryNotFoundException($"The specified directory does not exist: {directory_path}");
         }
 
-        filterController = new FileSystemFilterAccess(directory_path, file_name);
-        filters = filterController.GetIgnoreFilters().ToList();
+        FilterController = new FileSystemFilterAccess(directory_path, file_name);
+        Filters = FilterController.GetIgnoreFilters().ToList();
         SaveFilters();
     }
 
     /// <summary>
-    /// Returns true if the file object passes matches a filter.
+    /// Returns true if the given path matches at least one filter in the collection.
     /// </summary>
-    /// <param name="file_system_item"></param>
-    /// <returns></returns>
-    public bool MatchingFilterFound(string file_system_item)
+    /// <param name="path">The file or directory path to test.</param>
+    public bool MatchesAnyFilter(string path)
     {
-        foreach(FileSystemFilterItem filter in filterCollection.Items)
+        return FilterCollection.Items.Any(filter => IsMatch(filter, path));
+    }
+
+    private static bool IsMatch(FileSystemFilterItem filter, string path)
+    {
+        string searchText = GetCleanedFilterText(filter.OriginalFilter);
+
+        return (filter.StartsWithAnything, filter.EndsWithAnything) switch
         {
-            string search_text =  GetCleanedFilterText(filter.OriginalFilter);
-            if (filter.StartsWithAnything && filter.EndsWithAnything)
-            {
-                if (file_system_item.Contains(search_text)) return true;
-            }
-            else if (filter.StartsWithAnything)
-            {
-                if (file_system_item.EndsWith(search_text)) return true;
-            }
-            else if (filter.EndsWithAnything)
-            {
-                if (file_system_item.StartsWith(search_text)) return true;
-            }
-            else
-            {
-                if (file_system_item == search_text) return true;
-            }
-        }
-        return false;
+            (true, true) => path.Contains(searchText),   // *text*
+            (true, false) => path.EndsWith(searchText),   // *text
+            (false, true) => path.StartsWith(searchText), // text*
+            (false, false) => path == searchText           // text
+        };
     }
 
     /// <summary>
@@ -77,8 +69,8 @@ public class FileSystemSelectionService
     /// <returns></returns>
     private void SaveFilters()
     {
-        FileSystemFilterCollection results = new FileSystemFilterCollection();
-        foreach (string filter in filters)
+        FileSystemFilterCollection results = new();
+        foreach (string filter in Filters)
         {
             if (string.IsNullOrEmpty(filter)) continue;
 
@@ -86,7 +78,7 @@ public class FileSystemSelectionService
             if (IsComment) continue;
             results.Items.Add(new FileSystemFilterItem(filter, IsDirectory ? FileSystemType.Directory : FileSystemType.File, StartsWithAnything, EndsWithAnything));
         }
-        filterCollection = results;
+        FilterCollection = results;
     }
 
     /// <summary>
@@ -108,22 +100,22 @@ public class FileSystemSelectionService
     /// </returns>
     private static (bool IsDirectory, bool StartsWithAnything, bool EndsWithAnything, bool IsComment) GetFilterInfo(string filter)
     {
-        bool IsComment = filter.Trim().StartsWith("#");
+        bool IsComment = filter.Trim().StartsWith('#');
         bool IsDirectory = false;
         bool StartsWithAnything = false;
         bool EndsWithAnything = false;
 
-        if (filter.StartsWith("\\"))
+        if (filter.StartsWith('\\'))
         {
             IsDirectory = true;
         }
 
-        if (filter.StartsWith("\\*") || filter.StartsWith("*"))
+        if (filter.StartsWith("\\*") || filter.StartsWith('*'))
         {
             StartsWithAnything = true;
         }
 
-        if (filter.EndsWith("*"))
+        if (filter.EndsWith('*'))
         {
             EndsWithAnything = true;
         }

@@ -177,12 +177,14 @@ public class FileSystemObject
 
     private void SetFileProperties()
     {
-        if (IsFile())
+        if (!IsFile())
         {
-            FileProperties.CreationTimeUtc = File.GetCreationTimeUtc(OriginalPath);
-            FileProperties.LastAccessTimeUtc = File.GetLastAccessTimeUtc(OriginalPath);
-            FileProperties.LastWriteTimeUtc = File.GetLastWriteTimeUtc(OriginalPath);
+            return;
         }
+
+        FileProperties.CreationTimeUtc = File.GetCreationTimeUtc(OriginalPath);
+        FileProperties.LastAccessTimeUtc = File.GetLastAccessTimeUtc(OriginalPath);
+        FileProperties.LastWriteTimeUtc = File.GetLastWriteTimeUtc(OriginalPath);
     }
 
 
@@ -230,24 +232,11 @@ public class FileSystemObject
         {
             ObjectSystemType = FileSystemType.Directory;
         }
+        else { ObjectSystemType = null; }
     }
 
-    private bool IsFile()
-    {
-        if (File.Exists(OriginalPath))
-        {
-            return true;
-        }
-        return false;
-    }
+    private bool IsFile() => File.Exists(OriginalPath);
 
-    private bool IsDirectory()
-    {
-        if (Directory.Exists(OriginalPath))
-        {
-            return true;
-        }
-        return false;
-    }
+    private bool IsDirectory() => Directory.Exists(OriginalPath);
 
 }

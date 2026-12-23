@@ -20,7 +20,6 @@ public class TempFolderUtilities_Tests
     public void GetDownloadPath_ShouldGetDirectoryPath()
     {
         string? full_directory_path = TempFolderUtility.GetDownloadsPath();
-
         Assert.True(full_directory_path is not null);
     }
 
